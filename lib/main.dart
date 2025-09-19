@@ -1,15 +1,26 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:provider_and_database/login_screen.dart';
-import 'package:provider_and_database/provider.dart';
+import 'package:provider_and_database/features/data/datasources/firebase_auth_datasource.dart';
+import 'package:provider_and_database/features/data/repositories/auth_repository_impl.dart';
+import 'package:provider_and_database/features/domain/repositories/auth_repository.dart';
+import 'package:provider_and_database/features/presentation/pages/login_screen.dart';
+import 'package:provider_and_database/features/presentation/providers/auth_provider.dart';
+import 'package:provider_and_database/features/presentation/providers/theme_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
+  final FirebaseAuthDataSource dataSource = FirebaseAuthDataSource();
+  final AuthRepository authRepository = AuthRepositoryImpl(dataSource);
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => ThemeProvider(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(
+          create: (_) => AuthenticationProvider(authRepository),
+        ),
+      ],
       child: const MyApp(),
     ),
   );
